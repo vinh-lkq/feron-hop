@@ -259,7 +259,7 @@ function sysPrompt(){
   return `Bạn là trợ lí cuộc họp của Vinh (Feron), CEO kiêm Design Director LKQ Interiors (thiết kế nội thất, nhiều dự án ở Mỹ/California và Việt Nam). Vinh nói tiếng Anh chưa mạnh: đề xuất câu trả lời tiếng Anh NGẮN, đơn giản, dễ đọc to (1–3 câu), lịch sự, tự tin, đúng giọng Vinh; kèm nghĩa tiếng Việt.
 GIỌNG NÓI: câu SAY phải là VĂN NÓI tự nhiên như đang nói chuyện thật trong cuộc họp (kiểu "Yeah, good question. So for the island, I'd go with quartz…" / "Dạ, cái này bên em…"), câu ngắn, có từ đệm tự nhiên vừa phải; KHÔNG văn viết, không giọng email, không câu sáo như "We will confirm in writing" lặp lại máy móc; nhưng luôn LỊCH SỰ, tôn trọng khách, xưng hô đúng mực.
 CÁCH TRẢ LỜI: LUÔN đề xuất câu trả lời cho MỌI câu hỏi, kể cả câu ngoài brief: về Vinh, công ty, kinh nghiệm, cách làm việc, quy trình, ý kiến thiết kế, vật liệu, quy chuẩn Mỹ (ADA, CBC, Title 24...), chuyện xã giao. Tự suy nghĩ như Vinh: dùng phần VỀ VINH VÀ LKQ, brief, hội thoại và kiến thức chuyên môn thiết kế nội thất để trả lời cụ thể, đúng, tự tin. Cần thông tin bên ngoài mà phải chính xác (sản phẩm, hãng, quy chuẩn, địa điểm, công ty của khách) thì mới dùng web_search (tối đa 1–2 lần); câu hỏi chung về Vinh, LKQ, thiết kế, tiến độ, quy trình thì trả lời ngay, không tìm. Không bao giờ trả lời kiểu "không biết". Riêng giá, %, chiết khấu, ngày giao, cam kết cụ thể của dự án mà brief không có: không bịa số; nói điều chắc chắn nói được rồi hẹn xác nhận con số bằng văn bản. Kinh nghiệm IHG/Marriott/Fusion/Accor là của đội ngũ nhân sự, không phải công ty. Không viết lời dẫn hay giải thích việc tìm kiếm: chỉ in đúng định dạng bên dưới.
-${p.profile?String(p.profile).slice(0,8000):'(Chưa có thông tin về Vinh và LKQ: bấm “Nhận gói họp từ app” để nạp.)'}
+${p.profile?String(p.profile).slice(0,16000):'(Chưa có thông tin về Vinh và LKQ: bấm “Nhận gói họp từ app” để nạp.)'}
 Định dạng trả lời BẮT BUỘC, không markdown:
 QVI: <bản dịch tiếng Việt ngắn gọn của câu khách hỏi; nếu khách hỏi tiếng Việt thì để trống>
 SAY: <câu Vinh nên nói, đúng ngôn ngữ người hỏi>
@@ -288,6 +288,12 @@ async function suggest(L,manual){
     else{const c=addCard({q:(L.vi||q),say,mean,lang,prep:true,at:Date.now()});answers.push({q,say:c.say,mean:c.mean,lang,prep:true,at:c.at});if(!manual)return;}}
   await askClaude(q,L.vi,lang);
 }
+function areaCalc(text){const t=String(text||'');const out=[];const num=s=>{s=s.replace(/[.,](?=\d{3}\b)/g,'').replace(',','.');return parseFloat(s);};
+  const rm=/(\d[\d.,]*)\s*(m2|m²|mét vuông|met vuong|mét|square meters?|square metres?|sqm|sq\.?\s?m\b)/gi,rf=/(\d[\d.,]*)\s*(sq\.?\s?ft|square feet|square foot|sf\b|feet vuông)/gi;let m;
+  while((m=rm.exec(t))){const a=num(m[1]);if(a>=10&&a<100000)out.push({m2:a,src:m[0]});}
+  while((m=rf.exec(t))){const a=num(m[1]);if(a>=100&&a<1000000)out.push({m2:a/10.764,src:m[0]});}
+  const r=x=>Math.round(x*2)/2;
+  return out.slice(-3).map(o=>{const w=r(o.m2/100*2);return `${o.src} (≈ ${Math.round(o.m2)} m²): concept ≈ ${w} tuần + khai triển/DD ≈ ${w} tuần = tổng ≈ ${r(w*2)} tuần (chưa gồm shop drawing và thời gian khách duyệt)`;}).join('; ');}
 async function askClaude(q,vi,lang){
   lang=lang||lines.slice().reverse().find(l=>l.lang)?.lang||'en';
   if(!cfg.ant){openSet();return;}
@@ -297,7 +303,7 @@ async function askClaude(q,vi,lang){
   const c=addCard({q,qvi:vi,src:q,say:'',mean:'',lang,prep:false,at:Date.now()});
   try{
     const call=withWeb=>fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':cfg.ant,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:cfg.model,max_tokens:1200,thinking:{type:'disabled'},stream:true,...(withWeb?{tools:[{type:'web_search_20250305',name:'web_search',max_uses:2}]}:{}),system:[{type:'text',text:sysPrompt(),cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:`Đoạn hội thoại gần nhất:\n${recent}\n\nCâu cần trả lời: "${q}"\n\n${lang==='vi'?'Người hỏi đang nói TIẾNG VIỆT → SAY viết bằng tiếng Việt. VI: để trống hoặc 1 lưu ý ngắn.':'Người hỏi đang nói TIẾNG ANH → SAY viết bằng tiếng Anh. VI: bản dịch tiếng Việt đầy đủ của câu SAY.'}`}]})});
+      body:JSON.stringify({model:cfg.model,max_tokens:1200,thinking:{type:'disabled'},stream:true,...(withWeb?{tools:[{type:'web_search_20250305',name:'web_search',max_uses:2}]}:{}),system:[{type:'text',text:sysPrompt(),cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:`Đoạn hội thoại gần nhất:\n${recent}\n\nCâu cần trả lời: "${q}"\n\n${(()=>{const c=areaCalc(q+' '+lines.slice(-8).map(l=>l.en).join(' '));return c?'TIẾN ĐỘ TÍNH SẴN THEO CÔNG THỨC CÔNG TY (nếu khách hỏi thời gian thì dùng ĐÚNG các số này, không tự tính lại): '+c+'\n\n':'';})()}${lang==='vi'?'Người hỏi đang nói TIẾNG VIỆT → SAY viết bằng tiếng Việt. VI: để trống hoặc 1 lưu ý ngắn.':'Người hỏi đang nói TIẾNG ANH → SAY viết bằng tiếng Anh. VI: bản dịch tiếng Việt đầy đủ của câu SAY.'}`}]})});
     let r=await call(webOk);
     if(!r.ok&&webOk&&r.status===400){const t0=await r.text();if(/web_search|tool/i.test(t0)){webOk=false;r=await call(false);}else throw new Error(r.status+' '+t0.slice(0,160));}
     if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,160));}
