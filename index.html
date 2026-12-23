@@ -241,7 +241,7 @@ $('feed').addEventListener('click',e=>{const b=e.target.closest('.ln');if(!b||b.
 const QW=/^(what|how|when|where|why|who|which|can|could|would|will|do|does|did|is|are|was|were|should|have|has|any|may|shall)\b/i;
 const VQW=['bao nhiêu','khi nào','bao giờ','làm sao','như thế nào','thế nào','ra sao','ở đâu','vì sao','tại sao','được không','được ko','có phải','gì','mấy','ai'];const VQEND=/(không|ko|chưa|hả|à|nhỉ|nhé không|sao)\s*[?.!]*$/i;
 function VQtest(t){const f=' '+t.toLowerCase().replace(/[?.,!]/g,' ')+' ';return VQEND.test(t.trim())||VQW.some(w=>f.includes(' '+w+' '));}
-function isQuestion(t,lang){t=t.trim();if(lang==='vi'||VN_RE.test(t)){if(/\?\s*$/.test(t))return true;return t.split(/\s+/).length>3&&VQtest(t);}if(/\?\s*$/.test(t))return true;if(QW.test(t)&&t.split(/\s+/).length>3)return true;return /\b(can you|could you|do you|would you|what about|how much|how long|when will|is it possible)\b/i.test(t);}
+function isQuestion(t,lang){t=t.trim();if(lang==='vi'||VN_RE.test(t)){if(/\?\s*$/.test(t))return true;return t.split(/\s+/).length>3&&VQtest(t);}if(/\?/.test(t))return true;if(t.split(/[.!;:]\s+/).some(s=>QW.test(s.trim())&&s.trim().split(/\s+/).length>3))return true;return /\b(can you|could you|do you|would you|what about|how much|how long|when will|is it possible|we'?d like|we want|we would like|i'?d like|i want to (know|see)|we need to (know|see)|please (send|share|confirm|tell|show)|let us know|let me know|tell me|show us|walk us through|i wonder|wondering)\b/i.test(t);}
 
 /* ---------- Prepared answers (instant) ---------- */
 const STOP=new Set('the a an to of and or is are be for in on at it this that you we our your can could would will do does did with about what how when where why which there have has any me my i'.split(' '));
