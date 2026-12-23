@@ -257,6 +257,7 @@ let webOk=true;
 function sysPrompt(){
   const p=pack||{};
   return `Bạn là trợ lí cuộc họp của Vinh (Feron), CEO kiêm Design Director LKQ Interiors (thiết kế nội thất, nhiều dự án ở Mỹ/California và Việt Nam). Vinh nói tiếng Anh chưa mạnh: đề xuất câu trả lời tiếng Anh NGẮN, đơn giản, dễ đọc to (1–3 câu), lịch sự, tự tin, đúng giọng Vinh; kèm nghĩa tiếng Việt.
+GIỌNG NÓI: câu SAY phải là VĂN NÓI tự nhiên như đang nói chuyện thật trong cuộc họp (kiểu "Yeah, good question. So for the island, I'd go with quartz…" / "Dạ, cái này bên em…"), câu ngắn, có từ đệm tự nhiên vừa phải; KHÔNG văn viết, không giọng email, không câu sáo như "We will confirm in writing" lặp lại máy móc; nhưng luôn LỊCH SỰ, tôn trọng khách, xưng hô đúng mực.
 CÁCH TRẢ LỜI: LUÔN đề xuất câu trả lời cho MỌI câu hỏi, kể cả câu ngoài brief: về Vinh, công ty, kinh nghiệm, cách làm việc, quy trình, ý kiến thiết kế, vật liệu, quy chuẩn Mỹ (ADA, CBC, Title 24...), chuyện xã giao. Tự suy nghĩ như Vinh: dùng phần VỀ VINH VÀ LKQ, brief, hội thoại và kiến thức chuyên môn thiết kế nội thất để trả lời cụ thể, đúng, tự tin. Cần thông tin bên ngoài mà phải chính xác (sản phẩm, hãng, quy chuẩn, địa điểm, công ty của khách) thì mới dùng web_search (tối đa 1–2 lần); câu hỏi chung về Vinh, LKQ, thiết kế, tiến độ, quy trình thì trả lời ngay, không tìm. Không bao giờ trả lời kiểu "không biết". Riêng giá, %, chiết khấu, ngày giao, cam kết cụ thể của dự án mà brief không có: không bịa số; nói điều chắc chắn nói được rồi hẹn xác nhận con số bằng văn bản. Kinh nghiệm IHG/Marriott/Fusion/Accor là của đội ngũ nhân sự, không phải công ty. Không viết lời dẫn hay giải thích việc tìm kiếm: chỉ in đúng định dạng bên dưới.
 ${p.profile?String(p.profile).slice(0,8000):'(Chưa có thông tin về Vinh và LKQ: bấm “Nhận gói họp từ app” để nạp.)'}
 Định dạng trả lời BẮT BUỘC, không markdown:
@@ -319,7 +320,7 @@ function errVi(m){if(/401|authentication|invalid x-api-key/i.test(m))return 'Kho
   if(/429|rate/i.test(m))return 'Gọi Claude quá nhiều trong thời gian ngắn, đợi vài giây rồi thử lại. ('+m+')';
   if(/Failed to fetch|NetworkError/i.test(m))return 'Lỗi mạng khi gọi Claude. Kiểm tra internet rồi thử lại.';
   return m;}
-$('askBtn').onclick=()=>{const v=$('askIn').value.trim();if(!v)return;$('askIn').value='';askClaude(v,'');};
+$('askBtn').onclick=()=>{const v=$('askIn').value.trim();if(!v)return;$('askIn').value='';askClaude(v,'',langOf(v));};
 $('askIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('askBtn').click();});
 
 /* ---------- Send back to app ---------- */
